@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SoftFire sitemap.
+
+  There is exactly one page. A sitemap with one URL looks foolish, but it
+  is not: it is the machine-readable statement that the page exists, which
+  is what `robots.txt` points at and what a verification check can assert.
+  It also makes the address decision visible — if SoftFire moves, this
+  file and the og:url tag must move together.
+
+  lastmod is deliberately absent. It would have to be maintained by hand,
+  and a wrong lastmod is worse than none: crawlers learn to distrust them.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://hotmoon123.github.io/softfire/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

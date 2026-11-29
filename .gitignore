@@ -27,3 +27,7 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Arena agent scratch toolchain (142 MB node_modules + headless harness).
+# Not project content: never commit it.
+.arena/

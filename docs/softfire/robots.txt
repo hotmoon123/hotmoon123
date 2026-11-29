@@ -1,0 +1,11 @@
+# robots.txt — SoftFire
+#
+# One page, and every one of them should be in the index. Nothing here
+# is private: the page is a public offer. If that ever stops being true,
+# the disallow goes here first, not in a header.
+
+User-agent: *
+Allow: /
+
+# Sitemaps are how a crawler finds the page without waiting for a link.
+Sitemap: https://hotmoon123.github.io/softfire/sitemap.xml

@@ -1,0 +1,2103 @@
+/* ============================================================
+   SOFTFIRE — styles v4
+   Glass · radius 5 · crawler field · one page
+
+   Rules enforced here, not in a comment nobody reads:
+     · transform + opacity only, on a fixed set of durations
+     · one animation per change — never two things moving for
+       one state change
+     · one glow (hero). one gradient word (the H1). one grain.
+     · the crawler mask is a fade, not a gradient — counted apart.
+     · every hover also exists on :focus-visible
+     · prefers-reduced-motion shows the final state, never an
+       empty stage
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+::selection { background: var(--c-gold); color: var(--c-charcoal); }
+
+/* one scrollbar treatment, so the dark field is never broken by a white bar */
+@supports (scrollbar-color: auto) {
+  html { scrollbar-color: var(--c-charcoal-3) var(--c-charcoal); scrollbar-width: thin; }
+}
+
+/* ------------------------------------------------------------
+   FOCUS — every hover below has a matching focus state.
+   Orange, 2px, 3px offset. 5.38:1 on charcoal.
+   ------------------------------------------------------------ */
+
+:focus-visible {
+  outline: var(--focus-w) solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--r-1);
+}
+:focus:not(:focus-visible) { outline: none; }
+
+.skip-link {
+  position: fixed;
+  left: var(--s-4);
+  top: 0;
+  z-index: 999;
+  background: var(--c-cream);
+  color: var(--c-charcoal);
+  padding: var(--s-2) var(--s-4);
+  min-height: var(--btn-h);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-1);
+  /* Moved fully above the viewport, but still `visible`, because
+     visibility:hidden removes it from the tab order and defeats the
+     whole point of a skip link. The 8px of travel past -100% is there
+     because -100% lands the bottom edge exactly on y=0 and leaks a
+     one-pixel bar. */
+  transform: translateY(calc(-100% - 8px));
+  transition: transform var(--dur-component) var(--ease-move);
+}
+.skip-link:focus { transform: translateY(0); margin-top: var(--s-4); }
+
+/* ============================================================
+   1. THE CRAWLER FIELD
+   12 columns desktop / 8 mobile — inside the 8–12 range.
+   ONE DOM node per column. Fixed, inert, behind everything.
+   `will-change` is deliberately absent: 12 permanently promoted
+   layers is 12 × viewport-sized GPU textures on a cheap phone,
+   which costs more than the crawl saves.
+   ============================================================ */
+
+.crawlers {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* A grid, not a flex row with a gap. With flex + 64px gaps the twelve
+     54px columns needed 1,412px inside a 390px viewport, so every column
+     was compressed to 2.75px and the whole field became invisible.
+     Equal tracks cannot collapse: they are 1fr by definition. */
+  display: grid;
+  grid-template-columns: repeat(var(--crawler-cols), minmax(0, 1fr));
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.crawler {
+  position: relative;
+  min-width: 0;
+  opacity: var(--crawler-opacity);
+}
+
+.crawler-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--crawler-gap);
+  animation: crawl-up var(--crawler-duration) var(--ease-loop) infinite;
+}
+
+.crawler[data-dir="down"] .crawler-track {
+  animation-name: crawl-down;
+}
+
+.crawler-mark {
+  width: var(--crawler-size);
+  height: var(--crawler-size);
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+  .crawlers { --crawler-cols: 8; --crawler-gap: var(--s-12); --crawler-size: 30px; }
+}
+
+@keyframes crawl-up {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -50%, 0); }
+}
+@keyframes crawl-down {
+  from { transform: translate3d(0, -50%, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+/* 8 columns on phones, 12 from 768px — both inside the 8–12 ruling.
+   The track is still built for all twelve; only four are not painted. */
+.crawler:nth-child(n+9) { display: none; }
+@media (min-width: 768px) {
+  .crawlers { --crawler-cols: 12; --crawler-size: 54px; }
+  .crawler:nth-child(n+9) { display: block; }
+}
+
+/* hard stop, not a slow-down. A slow crawl is worse than none.
+   The global reduced-motion block at the end of this file already
+   collapses the duration to 1ms; this stops the loop from repeating. */
+@media (prefers-reduced-motion: reduce) {
+  .crawler-track { animation-iteration-count: 1; animation-fill-mode: both; }
+  .crawlers { opacity: .4; }
+}
+
+/* content sits above the field — every section is on z-index 1 */
+main, .site-header, .site-footer, .rail { position: relative; z-index: 1; }
+
+/* ANCHOR LANDING. The header is sticky and 64px tall. Without this, every
+   in-page link (#offers, #documents, #brief) lands with its own heading
+   hidden underneath the header -- measured: scrollIntoView on #brief put the
+   question "What kind of organisation is this?" directly under the wordmark,
+   half-clipped. scroll-padding on the scroll container is the correct fix and
+   costs nothing: it applies to every anchor on the page at once. */
+html { scroll-padding-top: calc(64px + var(--s-4)); }
+/* and for anything scrolled to programmatically */
+main section[id] { scroll-margin-top: calc(64px + var(--s-4)); }
+
+main { isolation: isolate; }
+
+/* ============================================================
+   2. TYPE
+   Inter for words. Mono for numbers, labels and data.
+   Two weights visible per view: 400 and 600, 700 for the H1 only.
+   ============================================================ */
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tr-h2);
+  text-wrap: balance;
+}
+
+.display {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tr-display);
+}
+h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); }
+h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); }
+h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--tr-h3); }
+h4 { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: 0; }
+
+p { margin: 0; }
+.small { font-size: var(--fs-small); line-height: var(--lh-small); }
+.muted { color: var(--text-muted); }
+.prose { max-width: var(--measure-prose); }
+.lede {
+  font-size: var(--fs-h4);
+  line-height: 1.55;
+  max-width: var(--measure-lede);
+  color: var(--text-muted);
+}
+
+/* label: mono, 12, +0.08em, gold. The only gold text on a surface. */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+
+/* Proximity, measured. Every section eyebrow is a .fig — mono label plus a
+   hairline running to the right edge — and the gap label→heading measured
+   48px in eight sections and 0px in #brief, which had a bare <p> instead.
+   The fix was the markup, not a new rule: #brief now uses the same .fig.
+   Verified at 390 and 1440. */
+
+/* every figure in the site: tabular, aligned, never proportional */
+.num, table .num, .n, .brief-stepnum, .carousel-count, .hero-facts dd, .unit {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: var(--num);
+}
+
+/* the one gradient on the page — the word "plan" in the H1 */
+.fire {
+  background: linear-gradient(90deg, var(--c-ember) 0%, var(--c-orange) 45%, var(--c-gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ============================================================
+   3. LAYOUT
+   Container 1160. One gutter: 16 → 32 at 768.
+   The rail eats 112px on desktop; content never goes under it.
+   ============================================================ */
+
+.wrap {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+@media (min-width: 1024px) {
+  .wrap { padding-left: calc(var(--container-pad) + var(--rail-w)); }
+  .site-header .wrap { padding-left: var(--container-pad); }
+}
+
+section { padding-block: var(--section-py); }
+.section-tight { padding-block: clamp(var(--s-12), 5vw, var(--s-16)); }
+
+.section-fill {
+  background: var(--surface-fill);
+  color: var(--c-cream);
+}
+.section-fill .label { color: var(--c-cream); opacity: .72; }
+.section-fill .prose, .section-fill .muted { color: rgb(242 233 228 / .82); }
+
+/* the FIG. rule: mono label + hairline. Structure, not decoration. */
+.fig {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-12);
+}
+.fig .label { white-space: nowrap; }
+.fig::after {
+  content: "";
+  flex: 1;
+  height: var(--bw-1);
+  background: var(--border-hairline);
+}
+
+.grid { display: grid; gap: var(--s-6); }
+.grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+@media (min-width: 640px) {
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+}
+.gap-8 { gap: var(--s-8); }
+.align-start { align-items: start; }
+
+.mb-3 { margin-bottom: var(--s-3); }
+.mb-4 { margin-bottom: var(--s-4); }
+.mb-8 { margin-bottom: var(--s-8); }
+.mb-12 { margin-bottom: var(--s-12); }
+.mt-4 { margin-top: var(--s-4); }
+.mt-8 { margin-top: var(--s-8); }
+.ml-auto { margin-left: auto; }
+.max-22 { max-width: 22ch; }
+
+.h2-lead { margin-bottom: var(--s-4); max-width: 30ch; }
+
+/* ============================================================
+   4. GLASS
+   Layered alpha, a hairline, one inset light line. NO shadow.
+   Over the field only — never over the crawlers' motion and
+   never over text it would make unreadable. Refusal #2′.
+   ============================================================ */
+
+.card {
+  background: var(--card-bg);
+  border: var(--bw-1) solid var(--card-border);
+  border-radius: var(--r-1);
+  box-shadow: var(--glass-line);
+  padding: var(--card-pad);
+  backdrop-filter: none;
+}
+
+/* ============================================================
+   5. THE RAIL — desktop only
+   Five doors, numbered. The number is the hierarchy.
+   ============================================================ */
+
+.rail { display: none; }
+
+@media (min-width: 1024px) {
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+    position: fixed;
+    left: var(--s-6);
+    /* clears the 64px sticky header. The brand already appears there;
+       it does not need to appear twice. */
+    top: calc(var(--nav-h) + var(--s-6));
+    bottom: var(--s-6);
+    width: calc(var(--rail-w) - var(--s-6));
+    padding: var(--s-2) 0;
+    z-index: 3;
+  }
+  .rail-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    flex: 1;
+  }
+  .rail-list a {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--s-1) / 4);
+    padding: var(--s-2) 0;
+    text-decoration: none;
+    border-left: var(--bw-2) solid transparent;
+    padding-left: var(--s-3);
+    transition: border-color var(--dur-component) var(--ease-move),
+                color var(--dur-component) var(--ease-move);
+  }
+  .rail-n {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: .06em;
+    color: var(--c-muted-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  .rail-l {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+  .rail-list a:hover, .rail-list a:focus-visible,
+  .rail-list a[aria-current="true"] {
+    border-left-color: var(--accent);
+  }
+  .rail-list a:hover .rail-l,
+  .rail-list a:focus-visible .rail-l,
+  .rail-list a[aria-current="true"] .rail-l { color: var(--text-primary); }
+  .rail-list a:hover .rail-n,
+  .rail-list a[aria-current="true"] .rail-n { color: var(--accent); }
+
+  .rail-cta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--btn-h);
+    padding: var(--s-2) var(--s-3);
+    border: var(--bw-1) solid var(--border-control);
+    border-radius: var(--r-1);
+    text-align: center;
+    transition: color var(--dur-component) var(--ease-move),
+                border-color var(--dur-component) var(--ease-move);
+  }
+  .rail-cta:hover, .rail-cta:focus-visible {
+    color: var(--accent);
+    border-color: var(--border-accent);
+  }
+}
+
+/* ============================================================
+   6. HEADER — the ONE backdrop-filter on the site.
+   It sits over static content only. Radius 5 on the bar itself.
+   ============================================================ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgb(22 16 13 / .82);
+  border-bottom: var(--bw-1) solid var(--border-hairline);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .site-header { background: var(--c-charcoal); }
+}
+
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: var(--nav-h);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  text-decoration: none;
+  flex-shrink: 0;
+  padding-block: var(--s-2);
+}
+.brand-mark { width: 34px; height: 34px; border-radius: var(--r-1); }
+.brand-word {
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tr-h1);
+  font-size: var(--fs-small);
+}
+
+.nav { display: none; margin-left: auto; }
+.nav ul {
+  list-style: none;
+  display: flex;
+  gap: var(--s-6);
+  margin: 0;
+  padding: 0;
+}
+.nav a {
+  text-decoration: none;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+  padding-block: var(--s-2);
+  transition: color var(--dur-component) var(--ease-move);
+}
+.nav a:hover, .nav a:focus-visible { color: var(--text-primary); }
+
+.header-cta { margin-left: auto; }
+
+/* the top bar nav is redundant once the rail exists */
+@media (min-width: 860px) {
+  .nav { display: block; margin-left: auto; margin-right: var(--s-4); }
+  .header-cta { margin-left: 0; }
+}
+/* At 1024 the rail takes over navigation, so the bar is just brand and
+   action. The CTA must keep pushing right on its own — when the nav was
+   hidden it took `margin-left:auto` with it and left a 295px cluster
+   stranded at the left edge of a 1440px screen. */
+@media (min-width: 1024px) {
+  .nav { display: none; }
+  .header-cta { margin-left: auto; }
+}
+
+/* ============================================================
+   7. BUTTONS
+   One filled button per screen. 44px floor. Radius 5 — not a pill.
+   Primary = cherry fill + cream 7.66:1. Quiet = hairline only.
+   ============================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--btn-h);
+  padding: var(--s-2) var(--s-6);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: var(--bw-1) solid transparent;
+  border-radius: var(--r-1);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-component) var(--ease-move),
+              border-color var(--dur-component) var(--ease-move);
+}
+.btn:hover, .btn:focus-visible {
+  background: var(--btn-bg-hover);
+  color: var(--btn-text);
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-quiet {
+  background: transparent;
+  color: var(--btn-quiet-color);
+  border-color: var(--btn-quiet-rule);
+}
+.btn-quiet:hover, .btn-quiet:focus-visible {
+  background: rgb(242 233 228 / .08);
+  color: var(--btn-quiet-color);
+  border-color: var(--text-muted);
+}
+
+.btn-arrow { transition: transform var(--dur-component) var(--ease-move); }
+.btn:hover .btn-arrow, .btn:focus-visible .btn-arrow { transform: translateX(3px); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-items: center;
+  margin-top: var(--s-8);
+}
+
+/* one filled button per screen: inside the filled red section, the
+   primary becomes cream so there are never two red buttons. */
+.section-fill .btn { background: var(--c-cream); color: var(--c-charcoal); }
+.section-fill .btn:hover, .section-fill .btn:focus-visible {
+  background: var(--c-cream); color: var(--c-charcoal);
+}
+.section-fill .btn-quiet {
+  background: transparent;
+  color: var(--c-cream);
+  border-color: rgb(242 233 228 / .45);
+}
+.section-fill .btn-quiet:hover, .section-fill .btn-quiet:focus-visible {
+  background: rgb(0 0 0 / .16);
+  border-color: var(--c-cream);
+}
+
+/* ============================================================
+   8. HERO — the ONE glow, the ONE grain
+   ============================================================ */
+
+.hero {
+  position: relative;
+  padding-block: clamp(var(--s-24), 11vw, var(--s-32));
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--glow-h);
+  background: var(--glow);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-grain {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--glow-h);
+  background-image: var(--grain);
+  opacity: .035;
+  pointer-events: none;
+  z-index: 0;
+  /* the grain does not scroll with the glow — kills banding, adds nothing */
+}
+
+.hero-panel { position: relative; z-index: 1; max-width: 44rem; }
+
+/* Desktop: copy left, spec column right. The facts stop being a footer
+   strip under the buttons and become the thing that answers "how much,
+   how fast, who owns it" while the eye is still on the H1. */
+@media (min-width: 1024px) {
+  .hero-panel {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-areas:
+      "label  facts"
+      "title  facts"
+      "lede   facts"
+      "action facts";
+    column-gap: var(--s-16);
+    align-items: start;
+  }
+  .hero-panel > .label { grid-area: label; }
+  .hero-panel > .display { grid-area: title; }
+  .hero-panel > .lede { grid-area: lede; }
+  .hero-panel > .actions { grid-area: action; }
+  .hero-panel > .hero-facts {
+    grid-area: facts;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-6);
+    max-width: none;
+    margin-top: var(--s-2);
+    padding-top: 0;
+    padding-left: var(--s-6);
+    border-top: 0;
+    border-left: var(--bw-2) solid var(--border-hairline);
+    align-self: stretch;
+  }
+  .hero-facts dd { font-size: var(--fs-body); }
+}
+
+.hero .display { margin-block: var(--s-6); }
+
+/* The one reassurance the lede does not already carry: nothing is paid
+   or booked to see the quote. Kept short on purpose — the paragraph it
+   replaced restated the 48 hours and the price a third time. */
+.hero-note {
+  margin-top: var(--s-6);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--text-muted);
+}
+
+.hero-facts {
+  display: grid;
+  /* Three facts across a 390px phone gives each 110px, which shredded
+     "Fixed before any work starts" into three fragments. One per row
+     under 560px, three across above it. */
+  grid-template-columns: 1fr;
+  gap: var(--s-4);
+  margin: var(--s-10) 0 0;
+  padding-top: var(--s-6);
+  border-top: var(--bw-1) solid var(--border-hairline);
+}
+
+@media (min-width: 560px) {
+  .hero-facts { grid-template-columns: repeat(3, 1fr); max-width: 34rem; }
+}
+.hero-facts dt { margin-bottom: var(--s-1); color: var(--c-muted-deep); }
+.hero-facts dd {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+.hero-facts dd .num { color: var(--text-primary); font-weight: var(--fw-semibold); }
+
+/* ============================================================
+   9. PROOF
+   ============================================================ */
+
+.proof {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-6);
+  background: var(--glass-bg);
+  border: var(--bw-1) solid var(--glass-border);
+  border-radius: var(--r-1);
+  box-shadow: var(--glass-line);
+  text-decoration: none;
+  transition: border-color var(--dur-component) var(--ease-move),
+              background var(--dur-component) var(--ease-move);
+}
+.proof:hover, .proof:focus-visible {
+  border-color: var(--border-accent);
+  background: var(--glass-bg-2);
+}
+.proof > svg { flex: 0 0 auto; margin-left: auto; color: var(--accent); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 0 0 auto;
+  height: 24px;
+  padding-inline: var(--s-2);
+  background: var(--c-gold);
+  color: var(--c-charcoal);
+  border-radius: var(--r-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.badge-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--c-charcoal);
+}
+
+.proof-body { flex: 1 1 260px; min-width: 0; }
+.proof-body strong { font-weight: var(--fw-semibold); }
+.proof-body p {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--text-muted);
+  max-width: var(--measure-small);   /* was 103 characters per line */
+}
+
+@media (max-width: 559px) {
+  .proof { flex-wrap: wrap; }
+  .proof > svg { display: none; }
+}
+
+/* ============================================================
+   10. FACTS + BUYERS  (the two grid-of-objects rows)
+   ============================================================ */
+
+.fact .n {
+  font-size: var(--fs-label);
+  color: var(--accent);
+  margin-bottom: var(--s-3);
+  letter-spacing: .06em;
+}
+.fact h3 { margin-bottom: var(--s-2); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: 0; }
+
+/* The in/out pair reuses .tier-list for its ticks, but a gold dot beside a check
+   would read as decoration. In is a tick, out is a strike. */
+.fact .n.no { color: var(--text-muted); }
+.fact .tier-list li::before { content: "\2713"; background: none; width: auto; height: auto;
+  top: 0; font-size: var(--fs-small); color: var(--c-gold); line-height: var(--lh-small, 1.5); }
+.fact .tier-list li.no::before { content: "\2715"; color: var(--text-muted); }
+
+/* ANTI-GENERIC RULE, applied:
+   "Never produce symmetric four-icon feature grids with no editorial point
+   of view" (MASTER-PROMPT-senior-graphic-designer.md 5). This was exactly
+   that: four equal glass cards, equal weight, nothing saying which one
+   matters. Four boxes with equal weight is a template; a numbered row with
+   a rule and a live link is a menu.
+
+   Same four audiences, same words, no invented facts. What changed is the
+   carrier: rules instead of boxes (2px top rule, which is the same weight as
+   the section rules), the number set as the marker rather than a label, and
+   the column rule only on the first item so it reads as a list of four
+   choices rather than a grid of four tiles. */
+
+.buyer {
+  display: block;
+  padding: var(--s-6) 0 0;
+  background: none;
+  border: 0;
+  border-top: var(--bw-2) solid var(--border-control);
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: none;
+  transition: border-color var(--dur-component) var(--ease-move);
+}
+.buyer:hover, .buyer:focus-visible {
+  border-top-color: var(--accent);
+}
+.buyer:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.buyer .label { margin-bottom: var(--s-2); color: var(--c-muted-deep); }
+.buyer:hover .label, .buyer:focus-visible .label { color: var(--accent); }
+.buyer h3 { margin-bottom: var(--s-3); }
+.buyer p { color: var(--text-muted); margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .buyer:hover, .buyer:focus-visible { transform: none; }
+}
+
+/* ============================================================
+   11. TABLE — tabular figures, right-aligned, 52px rows
+   On phones it becomes a stack of labelled rows, never a
+   sideways scrollbar with clipped text.
+   ============================================================ */
+
+.table-wrap {
+  border: var(--bw-1) solid var(--border-hairline);
+  border-radius: var(--r-1);
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+/* Table cells carry prose too, and they were the widest text on the page:
+   84 characters per line at 1440px against a 45-75 standard. The cap is on
+   the cell's own text block, not the cell, so the columns and rules stay
+   where they are and only the line length changes. */
+tbody td { max-width: 34em; }
+tbody td > * { max-width: var(--measure-small); }
+
+/* Column proportions. The offer name needs room for a two-word service and
+   its duration; the price is always four or five figures; the description
+   takes the rest. Without these the name column broke "Brand system"
+   across two lines while 300px sat unused beside it. */
+thead th:first-child, tbody th { width: 30%; }
+thead th:last-child,  td.num    { width: 6.5rem; }
+
+caption {
+  text-align: left;
+  padding: var(--s-6) var(--s-6) 0;
+  color: var(--c-muted-deep);
+}
+
+/* alignment, measured: this caption sat at x=309 while every heading in the
+   page and the column headers under it sat at x=284 — a 25px step sideways
+   that reads as a mistake, because it is one. The table is flush, so the
+   caption is flush. */
+caption.caption-flush { padding-inline: 0; }
+
+thead th {
+  text-align: left;
+  padding: var(--s-3) var(--s-6);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--c-muted-deep);
+  border-bottom: var(--bw-1) solid var(--border-hairline);
+  background: rgb(0 0 0 / .18);
+}
+
+tbody th {
+  text-align: left;
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  padding: var(--s-4) var(--s-6);
+  border-bottom: var(--bw-1) solid var(--table-rule);
+}
+tbody td {
+  padding: var(--s-4) var(--s-6);
+  border-bottom: var(--bw-1) solid var(--table-rule);
+  color: var(--text-muted);
+  line-height: var(--lh-small);
+  vertical-align: top;
+}
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+
+td.num {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: var(--fs-data);
+  font-weight: var(--fw-semibold);
+}
+/* a delivery estimate is metadata, so it sits on its own line under the
+   service name in mono — never beside the name where it reads as part of it */
+.unit {
+  display: block;
+  margin: calc(var(--s-1) / 2) 0 0;
+  font-size: var(--fs-label);
+  letter-spacing: .02em;
+  color: var(--c-muted-deep);
+  white-space: nowrap;
+}
+
+tr.is-lead th { color: var(--accent); }
+
+.chip {
+  display: inline-block;
+  margin-left: var(--s-2);
+  height: var(--chip-h);
+  line-height: calc(var(--chip-h) - 2px);
+  padding-inline: var(--s-2);
+  border: var(--bw-1) solid var(--border-accent);
+  border-radius: var(--r-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  vertical-align: middle;
+}
+
+@media (max-width: 719px) {
+  thead { display: none; }
+  /* A caption keeps display:table-caption even when its table is
+     display:block, and the anonymous box it lands in collapses to
+     one word per line. It must be made a normal block too. */
+  caption, table, tbody, tr, tbody th, tbody td {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+  caption { padding: var(--s-4) var(--s-4) 0; }
+  caption.caption-flush { padding-inline: 0; }
+  tbody tr {
+    padding: var(--s-4);
+    border-bottom: var(--bw-1) solid var(--border-hairline);
+  }
+  tbody th {
+    padding: 0 0 var(--s-2);
+    border-bottom: 0;
+    white-space: normal;
+  }
+  tbody td { padding: 0; border-bottom: 0; }
+  tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--c-muted-deep);
+    margin-top: var(--s-3);
+  }
+  td.num { text-align: left; margin-top: var(--s-2); }
+  td.num::before { margin-top: 0; }
+  tbody tr:last-child { border-bottom: 0; }
+}
+
+/* ============================================================
+   12. CAROUSEL
+   ±72%, scale .88, opacity .55, 280ms, no auto-advance.
+   The side cards are reachable by keyboard, not just by mouse.
+   ============================================================ */
+
+/* .carousel clips. The side cards are deliberately pushed ±72% past the
+   centre card, and without a clip that offset becomes real page overflow:
+   at 768px the document measured 941px wide. `clip` contains them without
+   creating a scroll container, so no scrollbar, no rubber-band. */
+.carousel { position: relative; padding-block-end: var(--s-12); overflow: clip; }
+/* The stage is a grid cell stack. All three cards share cell 1/1, so the
+   tallest one sets the height and none of them is position:absolute.
+   That removes the guessed min-height (which left 200px of dead air under
+   a short card) without collapsing the box. */
+.stage { position: relative; display: grid; max-width: 30rem; margin-inline: auto; }
+.stage > .slide { grid-area: 1 / 1; }
+
+.slide {
+  width: 100%;
+  padding: var(--s-6);
+  background: var(--glass-bg);
+  border: var(--bw-1) solid var(--glass-border);
+  border-radius: var(--r-1);
+  box-shadow: var(--glass-line);
+  transform-origin: center;
+  transition: transform var(--dur-page) var(--ease-move),
+              opacity var(--dur-page) var(--ease-move);
+}
+.slide h3 { margin-bottom: var(--s-2); }
+.slide p { color: var(--text-muted); }
+
+.slide[data-pos="centre"] { transform: translateX(0) scale(1); opacity: 1; z-index: 2; }
+.slide[data-pos="left"]   { transform: translateX(-72%) scale(.88); opacity: .55; cursor: pointer; z-index: 1; }
+.slide[data-pos="right"]  { transform: translateX(72%) scale(.88);  opacity: .55; cursor: pointer; z-index: 1; }
+
+.carousel-controls {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+}
+
+.iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--btn-h);
+  height: var(--btn-h);
+  background: transparent;
+  border: var(--bw-1) solid var(--border-control);
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition: background var(--dur-component) var(--ease-move),
+              border-color var(--dur-component) var(--ease-move);
+}
+.iconbtn:hover, .iconbtn:focus-visible {
+  background: rgb(242 233 228 / .08);
+  border-color: var(--text-muted);
+}
+.iconbtn svg { width: 16px; height: 16px; }
+
+.carousel-count {
+  font-size: var(--fs-label);
+  color: var(--c-muted-deep);
+  letter-spacing: .06em;
+  min-width: 4.5ch;
+  text-align: center;
+}
+
+/* Below 1024 the two side cards are not shown at all. They were visible
+   from 768, where a 480px centre card leaves only 144px of margin and the
+   peek read as a clipped mess rather than a card waiting its turn. */
+@media (max-width: 1023px) {
+  .slide[data-pos="left"], .slide[data-pos="right"] {
+    transform: translateX(0) scale(.94);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide { transition-duration: 1ms; }
+  .slide[data-pos="left"], .slide[data-pos="right"] { opacity: .55; visibility: visible; }
+}
+
+/* ============================================================
+   13. PROCESS — a ladder, not a card grid
+   ============================================================ */
+
+.process { list-style: none; margin: 0; padding: 0; }
+
+.process li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-4);
+  padding-block: var(--s-6);
+  border-top: var(--bw-1) solid var(--border-hairline);
+}
+.process li:last-child { border-bottom: var(--bw-1) solid var(--border-hairline); }
+
+.process .n {
+  font-size: var(--fs-label);
+  color: var(--accent);
+  letter-spacing: .06em;
+  padding-top: calc(var(--s-1) - 1px);
+}
+.process h3 { margin-bottom: var(--s-1); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: 0; }
+.process .gate {
+  grid-column: 2;
+  margin-top: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .04em;
+  color: var(--c-muted-deep);
+}
+.process .gate strong { color: var(--text-primary); font-weight: var(--fw-semibold); }
+/* measure: the process bodies ran 109 characters per line at 1440px. */
+.process li p.small { max-width: var(--measure-small); }
+.process .gate { max-width: var(--measure-mono); }
+
+@media (min-width: 900px) {
+  .process li {
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 20rem);
+    align-items: baseline;
+  }
+  .process .gate { grid-column: 3; margin-top: 0; }
+}
+
+/* ============================================================
+   14. ABOUT
+   ============================================================ */
+
+.refusals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  line-height: 1.9;
+  color: var(--text-muted);
+}
+.refusals li {
+  padding-left: var(--s-4);
+  position: relative;
+}
+.refusals li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .72em;
+  width: 8px;
+  height: var(--bw-1);
+  background: var(--accent);
+}
+
+/* ============================================================
+   15. THE BRIEF
+   Sits on the cherry fill. Its glass is a darker alpha so the
+   text keeps 7.66:1 after the surface is already red.
+   ============================================================ */
+
+.brief {
+  background: rgb(0 0 0 / .24);
+  border: var(--bw-1) solid rgb(242 233 228 / .52);   /* 3.08:1 on cherry */
+  border-radius: var(--r-1);
+  padding: var(--s-6);
+  box-shadow: var(--glass-line);
+}
+@media (min-width: 768px) { .brief { padding: var(--s-8); } }
+
+.brief-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-8);
+}
+.brief-bar {
+  flex: 1;
+  height: 3px;
+  background: rgb(242 233 228 / .18);
+  border-radius: var(--r-1);
+  overflow: hidden;
+}
+.brief-bar span {
+  display: block;
+  height: 100%;
+  background: var(--c-cream);
+  transition: width var(--dur-panel) var(--ease-move);
+}
+.brief-stepnum {
+  font-size: var(--fs-label);
+  color: rgb(242 233 228 / .72);
+  letter-spacing: .06em;
+}
+
+.brief-step { display: none; }
+.brief-step[data-active="true"] { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .brief-step[data-active="true"] { animation: step-in var(--dur-panel) var(--ease-enter); }
+}
+@keyframes step-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.brief-step h3 { margin-bottom: var(--s-2); color: var(--c-cream); }
+.brief-step > p {
+  font-size: var(--fs-small);
+  color: rgb(242 233 228 / .82);
+  margin-bottom: var(--s-6);
+}
+
+.choices { display: grid; gap: var(--s-3); }
+@media (min-width: 640px) {
+  .choices { grid-template-columns: repeat(2, 1fr); }
+  .choices-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .choices-4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+.choice {
+  display: block;
+  text-align: left;
+  min-height: 72px;
+  padding: var(--s-4);
+  /* On cherry, a 6% cream wash is invisible and a 46% hairline is a
+     rumour. Both go up: the card must read as an object you can press,
+     and the edge must clear 3:1 against its own panel. */
+  background: rgb(242 233 228 / .10);
+  border: var(--bw-1) solid rgb(242 233 228 / .62);
+  border-radius: var(--r-1);
+  cursor: pointer;
+  color: var(--c-cream);
+  transition: background var(--dur-component) var(--ease-move),
+              border-color var(--dur-component) var(--ease-move);
+}
+.choice:hover, .choice:focus-visible {
+  background: rgb(242 233 228 / .12);
+  border-color: rgb(242 233 228 / .48);
+}
+.choice:active { transform: translateY(1px); }
+.choice strong { display: block; font-weight: var(--fw-semibold); font-size: var(--fs-small); }
+.choice span {
+  display: block;
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: rgb(242 233 228 / .68);
+  margin-top: var(--s-1);
+}
+
+/* selected: a 2px cream edge + a tick. Never colour alone. */
+.choice[aria-pressed="true"] {
+  background: rgb(242 233 228 / .16);
+  border-color: var(--c-cream);
+  border-width: var(--bw-2);
+  padding: calc(var(--s-4) - 1px);
+  position: relative;
+}
+.choice[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid var(--c-cream);
+  border-bottom: 2px solid var(--c-cream);
+  transform: rotate(-45deg);
+}
+.choice[aria-pressed="true"] span { color: rgb(242 233 228 / .82); }
+
+.field { display: block; margin-bottom: var(--s-4); }
+.field > span {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  margin-bottom: var(--s-2);
+  color: var(--c-cream);
+}
+.field em { font-style: normal; font-weight: 400; color: rgb(242 233 228 / .6); }
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: var(--btn-h);
+  padding: var(--s-3) var(--s-4);
+  background: rgb(0 0 0 / .22);
+  border: var(--bw-1) solid rgb(242 233 228 / .52);   /* 4.04:1 vs its own bg */
+  border-radius: var(--r-1);
+  color: var(--c-cream);
+  font-size: var(--fs-body);
+  transition: border-color var(--dur-component) var(--ease-move);
+}
+.field input::placeholder,
+.field textarea::placeholder { color: rgb(242 233 228 / .60); }
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--c-cream);
+  outline: var(--focus-w) solid var(--c-cream);
+  outline-offset: 1px;
+}
+.field textarea { resize: vertical; min-height: 84px; line-height: var(--lh-small); }
+
+.brief-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+/* Back must read first in the DOM order AND on screen: a person returning
+   to a previous answer looks left. Ordering it after Next put the way back
+   to the right of the way forward. */
+
+.brief-summary {
+  margin: 0 0 var(--s-2);
+  padding: var(--s-4);
+  background: rgb(0 0 0 / .28);
+  border: var(--bw-1) solid rgb(242 233 228 / .18);
+  border-radius: var(--r-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: 1.75;
+  color: var(--c-cream);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   16. FOOTER
+   ============================================================ */
+
+.site-footer {
+  border-top: var(--bw-1) solid var(--border-hairline);
+  padding-block: var(--s-16) var(--s-8);
+  background: rgb(0 0 0 / .28);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-8);
+  margin-bottom: var(--s-12);
+}
+@media (min-width: 768px) { .footer-grid { grid-template-columns: 2fr 1fr 1.4fr; } }
+
+.footer-mark { margin-bottom: var(--s-4); border-radius: var(--r-1); }
+
+.site-footer h2.footer-h {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--c-muted-deep);
+  margin-bottom: var(--s-4);
+}
+.site-footer ul { list-style: none; margin: 0; padding: 0; }
+.site-footer li { margin-bottom: 0; }
+/* a short word is a small target: "Work" measured 34x44 and "Start" 32x44.
+   Give every footer link a 44px floor and let the hit area run the column
+   width, so the label never has to be padded into looking different. */
+.site-footer li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--btn-h);   /* 44px floor — 30px links fail a thumb */
+  padding-block: var(--s-1);
+  text-decoration: none;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+  transition: color var(--dur-component) var(--ease-move);
+}
+.site-footer a:hover, .site-footer a:focus-visible { color: var(--text-primary); }
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  padding-top: var(--s-6);
+  border-top: var(--bw-1) solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .03em;
+  color: var(--c-muted-deep);
+}
+
+/* ============================================================
+   17. REDUCED MOTION — the final state, never an empty stage
+   Transitions drop to 1ms so every element still lands where it
+   belongs. Nothing is hidden; nothing travels.
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .slide[data-pos="centre"] { opacity: 1; }
+}
+
+/* ============================================================
+   18. PRINT — one page, ink on paper, the price table intact
+   ============================================================ */
+
+@media print {
+  /* MEASURED, not assumed: `display:block` on the child of a CLOSED <details>
+     does NOT make it print. Chromium keeps the content dropped and the PDF
+     came out with 0 characters of the six documents. The real fix is in
+     app.js — `beforeprint` opens all six, `afterprint` puts them back.
+     What remains here is only cosmetic for the already-open document. */
+  .doc-inner .doc-head { display: grid !important; }
+  .doc-sum { list-style: none; }
+  .doc-chev { display: none; }
+  .doc { break-inside: avoid; }
+
+  .crawlers, .rail, .site-header, .carousel-controls, .brief { display: none; }
+  body { background: #fff; color: #000; }
+  .wrap { max-width: none; padding: 0; }
+  section { padding-block: 12pt; break-inside: avoid; }
+  .section-fill { background: #fff; color: #000; border-top: 1pt solid #000; }
+  a { text-decoration: underline; color: #000; }
+  .card, .proof, .buyer { border: 1pt solid #999; box-shadow: none; background: #fff; }
+  .label { color: #000; }
+}
+
+/* ============================================================
+   19. THE SIX DOCUMENTS
+   A numbered list, not six cards. The number is the hierarchy,
+   and the last line of each is the thing the client can check.
+   ============================================================ */
+
+.docs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.docs li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-1) var(--s-4);
+  padding-block: var(--s-6);
+  border-top: var(--bw-1) solid var(--border-hairline);
+}
+.docs li:last-child { border-bottom: var(--bw-1) solid var(--border-hairline); }
+
+.docs .n {
+  grid-row: span 3;
+  font-size: var(--fs-label);
+  color: var(--accent);
+  letter-spacing: .06em;
+  padding-top: 4px;
+}
+.docs h3 { margin-bottom: var(--s-2); font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: 0; }
+.docs p { max-width: 58ch; }
+
+/* the ACCEPT line — a condition the reader can check alone */
+.docs .doc-out {
+  margin-top: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .02em;
+  color: var(--c-muted-deep);
+}
+.docs .doc-out strong { color: var(--text-primary); font-weight: var(--fw-semibold); }
+
+@media (min-width: 768px) {
+  .docs li {
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 18rem);
+    align-items: start;
+  }
+  .docs .n { grid-row: span 2; }
+  .docs .doc-out { margin-top: 0; grid-column: 3; }
+}
+
+/* ============================================================
+   20. MOTION TOGGLE — WCAG 2.2.2
+   The crawler field runs longer than five seconds and cannot be
+   paused by hover, so the site must offer its own control.
+   The choice is remembered for the session, in memory only.
+   ============================================================ */
+
+.footer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  padding-top: var(--s-6);
+  margin-top: var(--s-6);
+  border-top: var(--bw-1) solid var(--border-hairline);
+}
+
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--btn-h);
+  padding: var(--s-2) var(--s-4);
+  background: transparent;
+  border: var(--bw-1) solid var(--border-control);
+  border-radius: var(--r-1);
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  cursor: pointer;
+  transition: color var(--dur-component) var(--ease-move),
+              border-color var(--dur-component) var(--ease-move);
+}
+.motion-toggle:hover, .motion-toggle:focus-visible {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.motion-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: background var(--dur-component) var(--ease-move);
+}
+.motion-toggle[aria-pressed="true"] .motion-dot { background: transparent; box-shadow: inset 0 0 0 1px var(--text-muted); }
+
+.motion-note { margin: 0; }
+
+/* ============================================================
+   21. THE SIX DOCUMENTS, FILLED IN
+   These are documents, not cards. So the visual language is paper:
+   a rule at the top of each, a document number in the margin, a
+   quiet body, and the table as the centre of the argument. No
+   shadow, no glass — glass says "surface", and this is a page.
+   ============================================================ */
+
+/* Hierarchy, measured. #documents was 57% of the page — 14,742px of 25,654,
+   and a visitor scrolled ten screens before reaching the first document.
+   The corpus is unambiguous that hierarchy is the first principle, so the
+   six documents are now disclosure rows: the list is visible, the contents
+   open on demand. Same evidence, one tenth the scroll. */
+.doc {
+  border-top: var(--bw-1) solid var(--border-control);
+  margin-top: 0;
+}
+.doc:last-of-type { border-bottom: var(--bw-1) solid var(--border-control); }
+
+.doc-sum {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "n  title  chev"
+    "n  for    chev";
+  /* the chevron aligns to the TITLE, not to the middle of the whole row.
+     Alignment is a principle, not a leftover. */
+  align-items: start;
+  column-gap: var(--s-4);
+  row-gap: var(--s-2);
+  padding: var(--s-4) var(--s-2) var(--s-4) 0;
+  min-height: 64px;
+  cursor: pointer;
+  list-style: none;
+}
+.doc-sum::-webkit-details-marker { display: none; }
+.doc-sum:hover .doc-sum-t,
+.doc-sum:focus-visible .doc-sum-t { color: var(--accent); }
+.doc-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.doc-sum .doc-n { grid-area: n; grid-row: auto; margin: 0; align-self: start; padding-top: calc(var(--s-1) - 1px); }
+.doc-sum-t {
+  grid-area: title;
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  color: var(--text-primary);
+  transition: color var(--dur-component) var(--ease-move);
+}
+.doc-sum-f {
+  grid-area: for;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .03em;
+  color: var(--c-muted-deep);
+}
+.doc-chev {
+  grid-area: chev;
+  width: 10px;
+  height: 10px;
+  border-right: 1.5px solid var(--c-muted);
+  border-bottom: 1.5px solid var(--c-muted);
+  transform: rotate(45deg) translate(-2px, 3px);
+  transition: transform var(--dur-component) var(--ease-move);
+}
+.doc[open] .doc-chev { transform: rotate(225deg) translate(3px, -2px); }
+
+/* the open document gets a surface so it is visibly a different state.
+   Common region (Gestalt): the content belongs to the row it came from. */
+.doc[open] {
+  background: var(--surface-raised);
+  border-top-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--border-hairline);
+}
+.doc[open] .doc-sum { padding-inline: var(--s-4); }
+.doc[open] .doc-inner { padding: var(--s-2) var(--s-4) var(--s-8); }
+/* the article inside keeps its own document header out of the way */
+.doc-inner .doc-head { display: none; }
+
+.doc-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: var(--s-4);
+  row-gap: var(--s-1);
+  margin-bottom: var(--s-6);
+}
+.doc-n {
+  grid-row: span 2;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+  color: var(--accent);
+}
+.doc-head h3 {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  letter-spacing: var(--tr-h3);
+}
+.doc-for {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .04em;
+  color: var(--c-muted-deep);
+}
+
+.doc-body { display: flow-root; }
+.doc-body > * + * { margin-top: var(--s-6); }
+.doc-body h4 { font-size: var(--fs-h4); line-height: var(--lh-h4); margin: 0 0 var(--s-2); }
+
+/* the goal / who block */
+.doc-goal {
+  margin: 0;
+  padding: var(--s-4) var(--s-6);
+  background: rgb(242 233 228 / .04);
+  border-left: var(--bw-2) solid var(--accent);
+  border-radius: 0 var(--r-1) var(--r-1) 0;
+}
+.doc-goal dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--c-muted-deep);
+  margin-bottom: var(--s-1);
+}
+.doc-goal dd {
+  margin: 0 0 var(--s-4);
+  color: var(--text-primary);
+  max-width: 60ch;
+}
+.doc-goal dd:last-child { margin-bottom: 0; }
+
+/* document tables: quieter than the price table, same bones */
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  margin-top: var(--s-4);
+  /* The browser had been guessing at column widths and gave "Done when"
+     a 90px sliver while the empty space beside it went unused. Fixed
+     layout with declared proportions stops that argument. */
+  table-layout: fixed;
+}
+.doc-table td, .doc-table th { word-break: normal; overflow-wrap: break-word; }
+.doc-table caption {
+  text-align: left;
+  padding: 0 0 var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--c-muted-deep);
+}
+.doc-table th, .doc-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--s-3) var(--s-4) var(--s-3) 0;
+  border-bottom: var(--bw-1) solid var(--border-hairline);
+}
+.doc-table thead th {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--c-muted-deep);
+  border-bottom-color: var(--border-control);
+}
+.doc-table tbody th {
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  width: 24%;
+}
+/* Three-column proportion: label 24%, middle 26%, the long "why /
+   done when" column takes the remaining 50%. The middle column needs
+   more than a sliver because "Motion for React" and "React 19 +
+   TypeScript" live there. */
+.doc-table thead th:nth-child(1) { width: 24%; }
+.doc-table thead th:nth-child(2) { width: 26%; }
+.doc-table thead th:nth-child(3) { width: auto; }
+/* the flow table is two columns: the failure case, then what happens */
+.doc-table-flow tbody th { width: 30%; }
+.doc-table td { color: var(--text-muted); }
+.doc-table tbody tr:last-child th,
+.doc-table tbody tr:last-child td { border-bottom: 0; }
+/* the flow table has no header row, so its first cell is narrow */
+.doc-table-flow tbody th { width: 34%; }
+.doc-table-flow td { color: var(--text-muted); }
+
+.doc-excl {
+  padding: var(--s-4) var(--s-6);
+  border: var(--bw-1) solid var(--border-hairline);
+  border-radius: var(--r-1);
+  background: rgb(0 0 0 / .14);
+}
+.doc-excl-lead {
+  border-color: var(--border-control);
+  background: rgb(242 233 228 / .04);
+}
+.doc-excl p { margin: 0; color: var(--text-muted); max-width: 66ch; }
+.doc-excl .small { color: var(--text-muted); }
+
+.doc-list { margin: var(--s-2) 0 0; padding-left: var(--s-4); }
+.doc-list li { margin-bottom: var(--s-2); color: var(--text-muted); }
+.doc-list li:last-child { margin-bottom: 0; }
+
+.doc-note {
+  margin: var(--s-6) 0 0;
+  padding-left: var(--s-4);
+  border-left: var(--bw-2) solid var(--border-control);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: 1.7;
+  color: var(--c-muted-deep);
+  max-width: 62ch;
+}
+
+.doc-label {
+  margin: var(--s-6) 0 var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--c-muted-deep);
+}
+
+/* the app flow as one readable line, not a diagram nobody can read */
+.flow {
+  margin: 0;
+  padding: var(--s-4) var(--s-4);
+  background: rgb(0 0 0 / .18);
+  border: var(--bw-1) solid var(--border-hairline);
+  border-radius: var(--r-1);
+  font-size: var(--fs-small);
+  line-height: 2;
+  color: var(--text-muted);
+  max-width: none;
+}
+.flow strong { color: var(--text-primary); }
+.flow-sep { color: var(--accent); padding-inline: var(--s-1); }
+
+/* colour swatches — the only place a colour chip is allowed, because
+   the colour IS the content */
+.swatches {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.swatches li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--s-3);
+  row-gap: calc(var(--s-1) / 2);
+  padding: var(--s-2) 0;
+  border-bottom: var(--bw-1) solid var(--border-hairline);
+}
+.sw {
+  grid-row: span 3;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-1);
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px rgb(242 233 228 / .30);
+}
+.sw-n { font-size: var(--fs-small); color: var(--text-primary); }
+.sw-h { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); }
+.sw-u { font-size: var(--fs-label); color: var(--c-muted-deep); }
+
+/* the six-box check, reproduced from page 08 */
+.checklist {
+  margin-top: var(--s-12);
+  padding: var(--s-6);
+  border: var(--bw-2) solid var(--border-control);
+  border-radius: var(--r-1);
+}
+.checklist-h {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-h4);
+  line-height: var(--lh-h4);
+}
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  counter-reset: c;
+}
+.checks li {
+  display: grid;
+  /* the ::before tick is the first column; ALL the text must be the second.
+     When inline <strong>/<span> sit directly in the <li> they each become a
+     grid item and the sentence splits into columns - measured, a bold lead
+     landed in column 1 and its continuation in column 2. Wrapping the text in
+     a block keeps it one item. */
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: start;
+  font-size: var(--fs-small);
+  color: var(--text-primary);
+}
+.checks li { align-items: baseline; }
+.checks li > span { min-width: 0; }
+/* Keep the sentence as ONE item in column 2. A grid container with inline
+   children wraps each run in an anonymous item, which is how "A written plan
+   you approve" and "before any code is written" ended up in different
+   columns. The ::before is moved out of the grid flow instead. */
+.checks li strong { font-weight: var(--fw-semibold); }
+/* a wide card that holds a short list: full width, list in two columns
+   once there is room, so three one-line promises do not become a stack. */
+/* the after-launch table: three columns, no decorative borders. It inherits
+   the site table's measure caps so a cell never runs past 34em. */
+.layers { width: 100%; border-collapse: collapse; margin-top: var(--s-4); }
+.layers th, .layers td {
+  text-align: left; padding: var(--s-3) var(--s-2);
+  border-bottom: var(--bw-1) solid var(--border-hairline); vertical-align: top;
+}
+.layers thead th {
+  font-family: var(--font-mono); font-size: var(--fs-label);
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted);
+  font-weight: var(--fw-semibold); border-bottom-color: var(--table-rule);
+}
+.layers tbody th {
+  font-family: var(--font-mono); font-size: var(--fs-small);
+  font-weight: var(--fw-semibold); color: var(--text-primary); white-space: nowrap;
+  max-width: 12em;
+}
+.layers td { font-size: var(--fs-small); max-width: 34em; }
+.layers .num { text-align: right; white-space: nowrap; font-family: var(--font-mono); }
+/* --- the three tiers ------------------------------------------------------
+   The middle tier is the hero: raised border, its own accent, and the only
+   one with a chip. That is anchoring, and it is honest anchoring - the
+   outer tiers are real products at real prices a real person can buy, not
+   decoys designed to be rejected. See PACKAGING.md. */
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin-top: var(--s-6);
+}
+.tier {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-6);
+  background: var(--surface-raised);
+  border: var(--bw-1) solid var(--border-hairline);
+  border-radius: var(--r-1);
+}
+.tier-hero {
+  border-color: var(--border-accent);
+  box-shadow: inset 0 3px 0 0 var(--c-orange);
+}
+.tier .label { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2); }
+.tier-for { font-size: var(--fs-small); color: var(--text-muted); margin: 0 0 var(--s-4); }
+.tier-price {
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin: 0 0 var(--s-4);
+}
+.tier-price .unit {
+  display: block;
+  font-size: var(--fs-label);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: var(--s-1);
+}
+.tier-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.tier-list li {
+  position: relative;
+  padding-left: var(--s-4);
+  font-size: var(--fs-small);
+  color: var(--text-primary);
+}
+.tier-list li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: .55em;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--c-gold);
+}
+.tier-hero .tier-list li::before { background: var(--c-orange); }
+.tier-foot {
+  margin: auto 0 0;
+  padding-top: var(--s-4);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+@media (max-width: 900px) {
+  .tiers { grid-template-columns: 1fr; }
+  /* the hero keeps its accent when stacked, so the recommendation survives
+     the reflow - a stacked list with no marker reads as three equals */
+  .tier-hero { box-shadow: inset 0 3px 0 0 var(--c-orange); }
+}
+.card-wide { margin-top: var(--s-8); }
+.card-wide > .small { max-width: var(--measure-small); }
+/* proximity: the checklist was butting straight into the paragraph above it */
+.card-wide > .checks { margin-top: var(--s-6); }
+/* and the closing line needs air after the list, or it reads as a 5th tick */
+.card-wide > .checks + .small { margin-top: var(--s-6); }
+.card-wide > .label + .small { margin-bottom: var(--s-2); }
+/* proximity: the list was crowding the sentence above it, which made the
+   paragraph and the promises read as one block. Separate, then group. */
+.checks-cols { margin-top: var(--s-6); }
+@media (min-width: 768px) {
+  .checks-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+}
+.checks li::before {
+  counter-increment: c;
+  content: "✓";
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}
+.checklist > p.small,
+.checklist-foot,
+.doc-list p,
+.doc-list li,
+.doc-excl p { max-width: var(--measure-small); }
+.checklist-foot {
+  margin: var(--s-6) 0 0;
+  padding-top: var(--s-4);
+  border-top: var(--bw-1) solid var(--border-hairline);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+@media (min-width: 768px) {
+  .doc-head { grid-template-columns: 3rem minmax(0, 1fr); }
+  .doc-n { font-size: var(--fs-small); }
+  .swatches { grid-template-columns: repeat(3, 1fr); gap: var(--s-4); }
+  .swatches li { border-bottom: 0; border-top: var(--bw-1) solid var(--border-hairline); padding-top: var(--s-3); }
+  .checks { grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-6); }
+}
+
+/* The document tables carry three columns and there are six of them.
+   Stacked at 390px they became a column of orphaned words, which is
+   worse than no table: the reader loses which value belongs to which
+   heading. Under 720px each row becomes one labelled block instead —
+   heading first, then each cell with its column name in front of it. */
+@media (max-width: 719px) {
+  .doc-table, .doc-table thead, .doc-table tbody,
+  .doc-table tr, .doc-table th, .doc-table td { display: block; width: 100%; }
+  .doc-table thead { display: none; }
+  /* the blanket rule above turns thead cells into blocks too, which
+     printed three empty bands of header text. Hide the row properly. */
+  .doc-table thead tr,
+  .doc-table thead th { display: none; }
+  .doc-table tbody tr {
+    padding: var(--s-4) 0;
+    border-bottom: var(--bw-1) solid var(--border-control);
+  }
+  .doc-table tbody tr:last-child { border-bottom: 0; }
+  .doc-table tbody th {
+    width: auto;
+    padding: 0 0 var(--s-3);
+    border-bottom: 0;
+    font-size: var(--fs-body);
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  .doc-table tbody td {
+    padding: 0 0 var(--s-3);
+    border-bottom: 0;
+  }
+  .doc-table tbody td:last-child { padding-bottom: 0; }
+  /* the column name, taken from the header row by data-label */
+  .doc-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: calc(var(--s-1) / 2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--c-muted-deep);
+  }
+  /* the flow table has no column names to borrow */
+  .doc-table-flow tbody td[data-label]::before { content: none; }
+  .doc-table-flow tbody th {
+    color: var(--accent);
+    font-size: var(--fs-small);
+  }
+}
+
+/* the first cell of a document row is the thing being described, so it
+   keeps the row for itself and no column name is printed above it */
+@media (max-width: 719px) {
+  .doc-table tbody th.row-h { font-size: var(--fs-body); }
+}
+
+/* ============================================================
+   23. DIAGRAMS
+   The corpus supplied the notation (six-shape flowchart, use
+   case, sequence). So these are drawn, not described: real SVG
+   with a title and a desc, readable by a screen reader, and
+   legible without colour because every node is also shaped
+   differently. No gradients, no shadow, no icons.
+   ============================================================ */
+
+.diagram {
+  margin: 0;
+  padding: var(--s-4);
+  background: rgb(0 0 0 / .16);
+  border: var(--bw-1) solid var(--border-hairline);
+  border-radius: var(--r-1);
+}
+.flow-svg { display: block; width: 100%; height: auto; }
+.diagram figcaption {
+  margin-top: var(--s-3);
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: 1.7;
+  letter-spacing: .02em;
+  color: var(--c-muted-deep);
+}
+
+/* node styles — stroke-based, so they survive a forced-colors mode */
+.f-start, .f-end {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.f-end { stroke: var(--c-cream); }
+.f-proc {
+  fill: rgb(242 233 228 / .07);
+  stroke: var(--border-control);
+  stroke-width: 1.4;
+}
+.f-dec {
+  fill: rgb(242 233 228 / .07);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+.f-io {
+  fill: rgb(242 233 228 / .05);
+  stroke: var(--border-control);
+  stroke-width: 1.4;
+}
+.f-act {
+  fill: var(--surface-fill);
+  stroke: var(--c-orange);
+  stroke-width: 1.6;
+}
+.f-conn {
+  fill: rgb(22 16 13);
+  stroke: var(--border-control);
+  stroke-width: 1.4;
+}
+.f-tag {
+  fill: rgb(22 16 13);
+  stroke: var(--border-hairline);
+  stroke-width: 1;
+}
+.f-tag-t { fill: var(--c-muted-deep); font-family: var(--font-mono); font-size: 9px; text-anchor: middle; }
+
+/* type inside the diagram */
+.f-t {
+  fill: var(--c-cream);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.f-ts {
+  fill: var(--c-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-anchor: middle;
+}
+.f-t-on-act { fill: var(--c-cream); }
+.f-edge {
+  fill: var(--c-muted-deep);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.f-lg {
+  fill: var(--c-muted-deep);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .04em;
+}
+.f-line { stroke: var(--border-control); stroke-width: 1.3; fill: none; }
+.f-dash { stroke-dasharray: 4 4; stroke: var(--c-muted-deep); }
+.f-arrow { fill: var(--border-control); }
+
+/* sequence diagram */
+.seq-svg { display: block; width: 100%; height: auto; }
+.s-actor {
+  fill: rgb(242 233 228 / .07);
+  stroke: var(--border-control);
+  stroke-width: 1.4;
+}
+.s-life { stroke: var(--border-control); stroke-width: 1.2; stroke-dasharray: 3 5; }
+.s-msg { stroke: var(--accent); stroke-width: 1.4; fill: none; }
+.s-ret { stroke: var(--c-muted-deep); stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+.s-t {
+  fill: var(--c-cream);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.s-l {
+  fill: var(--c-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+.s-num {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+@media (max-width: 719px) {
+  /* Fitting the whole 720-unit diagram into 350px makes its 13px labels
+     render at ~6px, which is not readable. Scrolling it hides the last
+     step, which is worse — the reader cannot see where the flow ends.
+     So on a phone the diagram shows at fit-width to give the SHAPE of the
+     flow, its written equivalent directly below carries the detail, and
+     the diagram is marked as zoomable rather than pretending to be whole. */
+  .diagram { padding: var(--s-2); }
+  .flow-svg { width: 100%; }
+  .diagram figcaption::before {
+    content: "Scroll sideways to read every label. ";
+    color: var(--accent);
+  }
+  .diagram { overflow-x: auto; }
+  .flow-svg { min-width: 620px; }
+}
