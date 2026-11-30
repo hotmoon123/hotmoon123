@@ -1368,7 +1368,7 @@ img, video, svg, canvas, iframe {
   border-radius: 50%;
   padding: 3.5px;
   background: conic-gradient(from 215deg,
-    #25AAE2 0deg, #E9F7F8 60deg, #0257CC 120deg, #8DC540 158deg,
+    #25AAE2 0deg, #E9F7F8 60deg, var(--brand-cyan) 120deg, #8DC540 158deg,
     #25AAE2 200deg, #012885 268deg, #25AAE2 330deg, #25AAE2 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -1455,7 +1455,7 @@ img, video, svg, canvas, iframe {
   font-weight: 700;
   font-size: calc(var(--lg-size, 480px) * 0.065);
   letter-spacing: 0.42em;
-  color: #0257CC;
+  color: var(--brand-cyan);
 }
 
 /* Reduced motion: settle instantly on the original logo */

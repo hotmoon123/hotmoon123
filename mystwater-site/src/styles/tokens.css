@@ -18,7 +18,8 @@
   --cyan-text-safe: color-mix(in srgb, var(--brand-cyan) 75%, black);
 
   /* Back-compat aliases mapped to brand + derived values.
-     #283792, #0257cc, #0b1b3d are retired as literal hex values. */
+     Old brand-hue hexes are retired as literal values; all are replaced by
+     color-mix() derivations from the three approved brand colours. */
   --navy-deep: var(--brand-navy);
   --navy: var(--brand-navy);
   --navy-ink: var(--navy-shade);
