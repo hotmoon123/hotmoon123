@@ -75,7 +75,7 @@ img, video, svg, canvas, iframe {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--cyan-deep);
+  color: var(--navy);
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: var(--tracking-label);
@@ -249,7 +249,7 @@ img, video, svg, canvas, iframe {
 }
 .btn--solid:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -14px rgb(0 0 0 / 55%); }
 .btn--solid:focus-visible {
-  outline: var(--focus-ring-dark);
+  outline: var(--focus-ring-light);
 }
 .btn--ghost {
   background: transparent;
@@ -955,7 +955,7 @@ img, video, svg, canvas, iframe {
   font-size: var(--text-base);
   padding: var(--space-3) 0;
 }
-.faq-q::marker { color: var(--cyan-deep); }
+.faq-q::marker { color: var(--navy); }
 .faq-q:focus-visible {
   outline: var(--focus-ring-light);
   outline-offset: var(--focus-offset);
@@ -1123,7 +1123,7 @@ img, video, svg, canvas, iframe {
   color: #fff;
 }
 .sticky-primary:focus-visible {
-  outline: var(--focus-ring-dark);
+  outline: var(--focus-ring-light);
   outline-offset: var(--focus-offset);
 }
 
