@@ -43,16 +43,16 @@ describe('Myst Water concept site', () => {
     const form = screen.getByRole('form', { name: /stockist enquiry form/i });
     expect(within(form).getByLabelText(/business name/i)).toBeRequired();
     expect(within(form).getByLabelText(/area/i)).toBeRequired();
-    expect(within(form).getByLabelText(/whatsapp \/ phone/i)).toBeRequired();
+    expect(within(form).getByLabelText(/^whatsapp/i)).toBeRequired();
   });
 
-  it('reveals the website after the intro overlay is tapped', async () => {
+  it('reveals the website after the intro overlay is skipped', async () => {
     render(<App />);
-    // Intro overlay is up on open; taps anywhere dismiss it.
-    fireEvent.pointerDown(screen.getByRole('button', { name: /continue to the myst water website/i }));
+    // Intro dialog is up on open; Skip intro dismisses it.
+    fireEvent.pointerDown(screen.getByRole('button', { name: /skip intro/i }));
     await waitFor(
       () => {
-        expect(screen.queryByRole('button', { name: /continue to the myst water website/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('dialog', { name: /myst water intro/i })).not.toBeInTheDocument();
       },
       { timeout: 2500 },
     );
