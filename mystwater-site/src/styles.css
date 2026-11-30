@@ -1241,6 +1241,31 @@ img, video, svg, canvas, iframe {
   visibility: hidden;
   pointer-events: none;
 }
+
+/* Skip button — always visible, top of dialog */
+.splash-skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 130;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--on-dark);
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--on-dark);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.splash-skip:hover {
+  background: rgba(0, 0, 0, 0.7);
+  border-color: var(--brand-cyan);
+}
+.splash-skip:focus-visible {
+  outline: var(--focus-ring-dark);
+  outline-offset: var(--focus-offset);
+}
 .splash:focus-visible {
   outline: 3px solid var(--brand-cyan);
   outline-offset: -6px;
