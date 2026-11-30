@@ -35,12 +35,15 @@ describe('SplashScreen — intro on app open', () => {
     const onDone = vi.fn();
     render(<SplashScreen onDone={onDone} />);
 
-    expect(screen.getByRole('button', { name: /continue to the myst water website/i })).toBeInTheDocument();
+    // Dialog is announced; Skip intro button is always visible.
+    expect(screen.getByRole('dialog', { name: /myst water intro/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /skip intro/i })).toBeInTheDocument();
     expect(screen.getByAltText('MYST Water logo')).toBeInTheDocument();
     expect(onDone).not.toHaveBeenCalled();
 
+    // Auto-dismiss fires after 5000ms (AUTO_DISMISS_MS) plus fade-out.
     act(() => {
-      vi.advanceTimersByTime(2700 + 280 + 60);
+      vi.advanceTimersByTime(5000 + 280);
     });
     expect(onDone).toHaveBeenCalledTimes(1);
   });
@@ -51,11 +54,11 @@ describe('SplashScreen — intro on app open', () => {
     expect(chimeSources[0]).toContain('assets/audio/myst-splash.wav');
   });
 
-  it('reveals the website when the user taps anywhere on the screen', () => {
+  it('reveals the website when the user taps Skip intro', () => {
     const onDone = vi.fn();
     render(<SplashScreen onDone={onDone} />);
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: /continue to the myst water website/i }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: /skip intro/i }));
     act(() => {
       vi.advanceTimersByTime(400);
     });
@@ -67,7 +70,7 @@ describe('SplashScreen — intro on app open', () => {
     const onDone = vi.fn();
     render(<SplashScreen onDone={onDone} />);
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: /continue to the myst water website/i }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: /skip intro/i }));
     act(() => {
       vi.advanceTimersByTime(400);
     });
@@ -83,7 +86,7 @@ describe('SplashScreen — intro on app open', () => {
       vi.advanceTimersByTime(1200);
     });
     expect(onDone).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /continue to the myst water website/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /skip intro/i })).toBeInTheDocument();
   });
 
   it('reveals the website on Escape (keyboard parity)', () => {

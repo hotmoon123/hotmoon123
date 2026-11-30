@@ -158,6 +158,22 @@ export default function Wholesale() {
             Minimum order quantity, trade price list and delivery schedule are shared on enquiry.
           </p>
         </form>
+
+        {/* No-JS fallback: static WhatsApp + email links work without JavaScript */}
+        <div className="no-js-fallback">
+          <p>If the form does not send, contact us directly:</p>
+          <a
+            href={`https://wa.me/233204102171?text=${encodeURIComponent(SALES_MESSAGE_INTRO)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Message on WhatsApp · {SITE.phoneMapsIntl}
+          </a>
+          <br />
+          <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('Stockist enquiry — Myst Water')}&body=${encodeURIComponent(SALES_MESSAGE_INTRO)}`}>
+            Send by email · {SITE.email}
+          </a>
+        </div>
       </div>
     </section>
   );

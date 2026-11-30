@@ -1,25 +1,42 @@
 /* ============================================================
    MYST WATER — design tokens ("Feel Good" system)
-   Single source of truth. Sampled from the supplied brand
-   artwork; do not hard-code these elsewhere.
+   Exactly three brand colours: navy, cyan, leaf.
+   All other hues are derived tints/shades or neutrals.
+   Single source of truth. Do not hard-code colours elsewhere.
    ============================================================ */
 :root {
-  /* --- Colour ------------------------------------------------ */
-  --ice: #f5fafc;            /* page background */
-  --ice-raised: #ffffff;     /* cards */
-  --mist: #e9f7f8;           /* soft band (sampled logo backdrop) */
-  --mist-deep: #dff1fb;      /* deeper pale band (sampled) */
-  --ink: #1e2a44;            /* body text on ice — 12.8:1 */
-  --ink-soft: #33415c;       /* secondary text — 9.5:1 */
-  --ink-muted: #5b6b8c;      /* captions — 5.6:1 */
-  --navy: #283792;           /* MYST wordmark indigo (sampled) */
-  --navy-deep: #012885;      /* label navy (sampled) */
-  --navy-ink: #0b1b3d;       /* hero shade */
-  --navy-950: #061129;       /* deepest hero shade */
-  --campaign: #0257cc;       /* campaign blue (sampled) */
-  --cyan: #25aae2;           /* accent (sampled) */
-  --cyan-deep: #0b87ba;      /* text-safe cyan (sampled) */
-  --leaf: #8dc540;           /* green design accent (sampled) */
+  /* --- Brand colours (exactly three) ----------------------- */
+  --brand-navy: #012885;
+  --brand-cyan: #25aae2;
+  --brand-leaf: #8dc540;
+
+  /* --- Derived tints/shades (not new brand colours) -------- */
+  --navy-tint: color-mix(in srgb, var(--brand-navy) 85%, white);
+  --navy-shade: color-mix(in srgb, var(--brand-navy) 80%, black);
+  --cyan-tint: color-mix(in srgb, var(--brand-cyan) 85%, white);
+  --cyan-shade: color-mix(in srgb, var(--brand-cyan) 80%, black);
+  --cyan-text-safe: color-mix(in srgb, var(--brand-cyan) 75%, black);
+
+  /* Back-compat aliases mapped to brand + derived values.
+     Old brand-hue hexes are retired as literal values; all are replaced by
+     color-mix() derivations from the three approved brand colours. */
+  --navy-deep: var(--brand-navy);
+  --navy: var(--brand-navy);
+  --navy-ink: var(--navy-shade);
+  --navy-950: color-mix(in srgb, var(--brand-navy) 70%, black);
+  --campaign: var(--brand-cyan);
+  --cyan: var(--brand-cyan);
+  --cyan-deep: var(--cyan-text-safe);
+  --leaf: var(--brand-leaf);
+
+  /* --- Neutrals (not brand colours) ----------------------- */
+  --ice: #f5fafc;
+  --ice-raised: #ffffff;
+  --mist: #e9f7f8;
+  --mist-deep: #dff1fb;
+  --ink: #1e2a44;
+  --ink-soft: #33415c;
+  --ink-muted: #5b6b8c;
   --line: rgb(18 42 92 / 14%);
   --line-strong: rgb(18 42 92 / 30%);
   --on-dark: #f5fafc;
@@ -29,6 +46,7 @@
   --font-display: "Archivo Black", "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
+  --text-2xs: 0.68rem;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1.0625rem;
@@ -58,14 +76,14 @@
   --content: 76rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
 
-  /* --- Radius -------------------------------------------------- */
-  --radius-xs: 6px;
-  --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 26px;
-  --radius-pill: 999px;
+  /* --- Radius (rem — unit rule: px only for borders/shadows/touch targets) --- */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1.125rem;
+  --radius-lg: 1.625rem;
+  --radius-pill: 999rem;
 
-  /* --- Elevation ------------------------------------------------- */
+  /* --- Elevation (px only) --------------------------------- */
   --shadow-card: 0 1px 2px rgb(11 27 61 / 8%);
   --shadow-lift: 0 18px 44px -26px rgb(1 40 133 / 45%);
   --shadow-pop: 0 30px 80px -30px rgb(6 17 41 / 70%);
@@ -76,8 +94,9 @@
   --dur: 180ms;
   --dur-slow: 240ms;
 
-  /* --- Focus ------------------------------------------------------ */
-  --focus-ring: 3px solid var(--cyan);
+  /* --- Focus (px touch target ring) ------------------------------ */
+  --focus-ring-light: 3px solid var(--brand-navy);
+  --focus-ring-dark: 3px solid var(--brand-cyan);
   --focus-offset: 3px;
 }
 
