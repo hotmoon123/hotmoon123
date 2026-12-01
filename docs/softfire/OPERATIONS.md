@@ -173,7 +173,7 @@ made less than it thought.
 | WCAG 2.2 AA contrast | `brand/BRAND.md` palette table | measured pairs, 0 failures |
 | 45–75 characters per line | `README.md` | `measure-audit.py` at ten widths |
 | 16px minimum body, 44px minimum target | `README.md` | `measure-audit.py` |
-| Under 1 MB first load | `README.md` | measured, 257.6 KB raw / 132.6 KB compressed |
+| Under 1 MB first load | `README.md` | measured, 257.9 KB raw / 132.7 KB compressed |
 | Fixed, written prices | `PRICING.md` | verifier pins each row |
 | Client owns every account | `SECURITY-HOSTING.md` | verifier checks the promise |
 | Nothing invented | this manual, rule 10 | the UNKNOWN markers in the brand doc |

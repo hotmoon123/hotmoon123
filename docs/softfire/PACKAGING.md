@@ -139,7 +139,7 @@ possible on this page:
 | **Type** | one measure, 45–75 characters, already enforced at ten widths |
 | **Whitespace** | the spacing scale, already in `tokens.css` — 0·4·8·12·16·24·32·48·64·96·128 |
 | **Contrast** | every pair measured, already 0 failures at WCAG 2.2 AA |
-| **Proof** | a number on the page that the buyer can check — the verifier count, 257.6 KB, 0 third-party |
+| **Proof** | a number on the page that the buyer can check — the verifier count, 257.9 KB, 0 third-party |
 | **Silence** | no stock photos, no icons, no "our values" tiles |
 
 **INFERENCE — the last row is the one that raises presentation most.** A page that
@@ -175,14 +175,14 @@ all real, none of them a client:
 
 | Asset | What it proves | How to show it |
 |---|---|---|
-| **This site** | a 257.6 KB page, ten widths, WCAG AA, 0 third-party, every claim traceable to source | a "how this page was built" case study — the decisions, not the screenshots |
+| **This site** | a 257.9 KB page, ten widths, WCAG AA, 0 third-party, every claim traceable to source | a "how this page was built" case study — the decisions, not the screenshots |
 | **The six-document pack** | the thinking a client is buying | publish it. It is already published on the page |
 | **The verifier** | a claim process no competitor has | 30 seconds of it running, or one screenshot of a failing check |
 | **BiteKasa** | a live business, on WhatsApp, with a daily uptime cron | show it as **work built for family, with permission** — the brand already says exactly this |
 
 **INFERENCE — the site itself is the strongest case study available,** because it is
 the only one where every claim can be checked by the reader. *"This page is the
-portfolio piece: here is why it is 257.6 KB, here is why the measure is 30em, here is
+portfolio piece: here is why it is 257.9 KB, here is why the measure is 30em, here is
 what a failing check looks like."* That is a studio showing its thinking rather than
 its screenshots.
 

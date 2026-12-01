@@ -68,7 +68,7 @@ cost** that recurs every year forever. It is cheaper to register the business na
 | VPS | ₵500–2,000+ | Faciotek market guide |
 | SSL certificate | ₵0 | Let's Encrypt, included by every host above |
 
-**FACT:** the site this brand is built on transfers **257.6 KB total, 132.6 KB compressed** and serves
+**FACT:** the site this brand is built on transfers **257.9 KB total, 132.7 KB compressed** and serves
 from a static host. It needs none of the above. A cPanel plan at ₵275 would be
 buying a database, email accounts and a control panel that a five-page brochure
 site does not use.

@@ -301,7 +301,7 @@ struct.append(("no launch price anywhere",
 # drifts from the page, the manual is either lying or out of date, and both are
 # worse than not having one.
 import pathlib as _pl
-_m = (_pl.Path('/home/user/hotmoon123/docs/softfire/MANUAL.md')).read_text(encoding='utf-8')
+_m = (_pl.Path(__file__).resolve().parent / 'MANUAL.md').read_text(encoding='utf-8')
 # --- the offer must be legible: what is in, what is out ----------------------
 struct.append(("page states what is not included",
                "Not included, at any price" in html and "card payment taken online" in html,
@@ -597,9 +597,10 @@ struct.append(("cherry is never used as type",
                "color: var(--c-cherry)" not in _tok and
                "color: var(--c-cherry)" not in html,
                "2.06:1 - surface only"))
-struct.append(("the gradient runs ember to gold, hottest last",
-               "var(--c-ember) 0%" in _css and "var(--c-gold) 100%" in _css,
-               "the fire heats toward the ask"))
+struct.append(("the text gradient runs orange to gold, hottest last (no ember/cherry in text)",
+               "var(--c-orange) 0%" in _css and "var(--c-gold) 100%" in _css
+               and "var(--c-ember) 0%" not in _css,
+               "weakest stop 5.38:1 - the fire heats toward the ask"))
 
 struct.append(("radius is 5", "--r-1: 5px" in (root/'docs/softfire/tokens.css').read_text(encoding='utf-8'), "tokens.css"))
 

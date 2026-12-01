@@ -126,7 +126,7 @@ internally**, **3 = proven in a real transaction**.
 | Standardized / protocol-ready | **3** | 11 stages, bounded rules, a design Skill with an audit |
 | Engineering-ready | **3** | static build, 190 checks, no database, no server |
 | Security-ready | **2** | strong for a static site; no financial controls exist |
-| Performance-ready | **3** | 257.6 KiB / 132.6 KiB gzip, measured on every build |
+| Performance-ready | **3** | 257.9 KiB / 132.7 KiB gzip, measured on every build |
 | Speed-ready | **3** | same measurement, enforced |
 | Product-ready | **2** | the site passes everything; the *service* is untested |
 | **Project-ready** | **1** | scope template exists; no project has run |
