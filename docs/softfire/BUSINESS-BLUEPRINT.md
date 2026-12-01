@@ -121,7 +121,7 @@ From the framework's Part 2. Status per area, with the honest note.
 | Governance — laws, policies, accountability | **PARTIAL** | statutes cited accurately; **no policies signed, no entity** |
 | Security — digital, financial, operational | **DOCUMENTED** | strong for a static site; no financial controls to speak of |
 | Engineering — requirements, architecture, testing, deployment | **VERIFIED** | the strongest capability in the business |
-| Performance — efficiency, speed, reliability | **VERIFIED, MEASURED** | 257.6 KiB / 132.6 KiB gzip, 190 checks on every build |
+| Performance — efficiency, speed, reliability | **VERIFIED, MEASURED** | 257.9 KiB / 132.7 KiB gzip, 190 checks on every build |
 | Scalability — capacity, automation, delegation | **BLOCKED** | scaling a business with zero clients is arithmetic, not strategy |
 | Management — planning, organising, controlling | **PARTIAL** | the framework exists in `OPERATIONS.md` §1–5; never exercised |
 | Maintenance — preventive, corrective, improvement | **DOCUMENTED** | the Care Plan is designed, unsold; nobody is on it |

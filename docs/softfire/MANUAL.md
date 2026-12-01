@@ -251,7 +251,7 @@ client sees and sloppy about what you tell yourself.
 | WCAG 2.2 AA contrast, every pair | `brand/BRAND.md` | measured, 0 failures |
 | 45–75 characters per line | `README.md` | `measure-audit.py`, 10 widths |
 | 16px body minimum, 44px targets | `README.md` | `measure-audit.py` |
-| Under 1 MB first load | `README.md` | measured, 257.6 KB raw / 132.6 KB compressed |
+| Under 1 MB first load | `README.md` | measured, 257.9 KB raw / 132.7 KB compressed |
 | Fixed, written prices | `PRICING.md` | the verifier pins every row by name |
 | Client owns every account | `SECURITY-HOSTING.md` | the verifier checks the promise |
 | Nothing invented | this manual, rule 10 | UNKNOWN markers in the brand doc |

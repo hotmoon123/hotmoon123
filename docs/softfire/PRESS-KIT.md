@@ -42,7 +42,7 @@ any stage.
 | **Written quote within 48 hours**, no deposit to see it | the hero, and `SCOPE-TEMPLATE.md` |
 | **Every account in the client's name** on handover | the hero, and `SCOPE-TEMPLATE.md` §6 |
 | **Never discounts** — adds scope instead | `GROWTH.md` §2.1, DECIDED |
-| Site is **257.6 KiB raw / 132.6 KiB gzip**, no analytics, no cookies | measured by `verify-claims.py` on every build |
+| Site is **257.9 KiB raw / 132.7 KiB gzip**, no analytics, no cookies | measured by `verify-claims.py` on every build |
 | **Act 690 s.7** — copyright in commissioned work vests in the client | `LAW-GOVERNANCE.md`, `SCOPE-TEMPLATE.md` §6 |
 
 **What is *not* in this kit, deliberately:** no client names, no testimonials, no

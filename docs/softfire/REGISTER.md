@@ -30,7 +30,7 @@
 | Item | Evidence |
 |---|---|
 | A brand | 18-section guide, 32 audited SVG assets, a locked palette and type system |
-| A website | 257.6 KiB, 190 passing checks, deployable |
+| A website | 257.9 KiB, 190 passing checks, deployable |
 | A pricing position | 8 offers, published, never discounted |
 | A delivery protocol | 11 stages, a gate on each |
 | A quality system | three scripts that fail the build |
@@ -50,7 +50,7 @@ complete list.
 | 32 brand assets are inside their canvas, titled, palette-clean | `audit-brand-kit.py` |
 | Both fonts carry the cedi sign `₵` | `verify-claims.py`, glyph presence per face |
 | The payload figure in 5 documents matches the build | `sync-payload.py`, fails on drift |
-| The page is 257.6 KiB raw / 132.6 KiB gzip | measured on every run |
+| The page is 257.9 KiB raw / 132.7 KiB gzip | measured on every run |
 
 ---
 

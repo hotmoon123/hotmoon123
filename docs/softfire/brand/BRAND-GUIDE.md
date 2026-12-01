@@ -18,7 +18,7 @@ needs Caleb), or **UNKNOWN** (nobody has told me, and I will not invent it).
    *register of speech*, not a business model. **FACT.**
 2. **`BRAND.md` §3 contains three numbers that no longer measure true.** I
    re-measured them this pass and they are corrected here, not repeated:
-   the logo table omits Tier A-light; the site is **257.6 KB raw / 132.6 KB over
+   the logo table omits Tier A-light; the site is **257.9 KB raw / 132.7 KB over
    the wire** (all six files the page loads, `tokens.css` included), not 177 KB;
    and **neither shipped font contains the cedi sign**
    (§14.3). Each is a defect, listed in §14 with its fix. **FACT.**
@@ -879,7 +879,7 @@ is not mine to choose. FACT.**
 | # | Defect | Fix |
 |---|---|---|
 | 1 | `BRAND.md` §3's logo table omits **Tier A-light**, which is shipped | corrected in §9.4 here; `BRAND.md` should be amended or point at this file |
-| 2 | The site is **257.6 KB raw / 132.6 KB gzipped**, not the "177 KB first load" in `BRAND.md` §5 — that figure is stale | either state the measured figure, or cut weight; do not print 177 |
+| 2 | The site is **257.9 KB raw / 132.7 KB gzipped**, not the "177 KB first load" in `BRAND.md` §5 — that figure is stale | either state the measured figure, or cut weight; do not print 177 |
 | 3 | ~~Neither font contains `₵` (U+20B5)~~ — **FIXED 2026-11-06.** Both faces now carry `uni20B5`, drawn from DejaVu and scaled to each face's own unitsPerEm. Cost: +288 bytes raw. The variable `wght` axis survived the insert, and `verify-claims.py` now asserts the glyph exists in both faces rather than asserting its absence | done — see §18 |
 | 4 | `MANUAL.md`, `PACKAGING.md`, `OPERATIONS.md` and `PRICING.md` each quoted a different check count (103, 94, 89) and a stale 178 KB payload claim; both are now derived, not typed | replace the number with "the count is printed by the verifier" so it can never go stale again |
 | 5 | No renderer exists in this environment, so **no asset here has been seen** | open all 32 files before paying a printer |

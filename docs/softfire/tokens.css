@@ -58,7 +58,7 @@
   --c-orange:       #E85D04;   /* focus + link — 5.38:1 */
   --c-cherry:       #8C1C13;   /* SURFACE ONLY — 2.06:1 as text ✗ */
   --c-cherry-deep:  #5C100C;
-  --c-ember:        #B33A16;   /* gradient stop only */
+  --c-ember:        #B33A16;   /* button-hover surface + logo; 3.17:1 on charcoal = never text */
   --c-muted:        #A8968D;   /* 6.65:1 — second line, always grey */
   --c-muted-deep:   #8F7F76;   /* 3.21 on cream — large only */
   --c-success:      #4CAF7D;

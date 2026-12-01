@@ -233,7 +233,9 @@ p { margin: 0; }
 
 /* the one gradient on the page — the word "plan" in the H1 */
 .fire {
-  background: linear-gradient(90deg, var(--c-ember) 0%, var(--c-orange) 45%, var(--c-gold) 100%);
+  /* Orange -> Gold only: text must pass at its weakest stop (Orange 5.38:1).
+     Ember (3.17:1) and Cherry (2.06:1) stay on surfaces and decoration. */
+  background: linear-gradient(90deg, var(--c-orange) 0%, var(--c-gold) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1204,7 +1206,7 @@ tr.is-lead th { color: var(--accent); }
   margin-bottom: var(--s-2);
   color: var(--c-cream);
 }
-.field em { font-style: normal; font-weight: 400; color: rgb(242 233 228 / .6); }
+.field em { font-style: normal; font-weight: 400; color: rgb(242 233 228 / .72); } /* .6 measured 4.49:1 on the brief panel; .72 passes */
 
 .field input,
 .field textarea {
