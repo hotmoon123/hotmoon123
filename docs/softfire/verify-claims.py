@@ -301,7 +301,7 @@ struct.append(("no launch price anywhere",
 # drifts from the page, the manual is either lying or out of date, and both are
 # worse than not having one.
 import pathlib as _pl
-_m = (_pl.Path('/home/user/hotmoon123/docs/softfire/MANUAL.md')).read_text(encoding='utf-8')
+_m = (_pl.Path(__file__).resolve().parent / 'MANUAL.md').read_text(encoding='utf-8')
 # --- the offer must be legible: what is in, what is out ----------------------
 struct.append(("page states what is not included",
                "Not included, at any price" in html and "card payment taken online" in html,
